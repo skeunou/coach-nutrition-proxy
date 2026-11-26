@@ -29,8 +29,10 @@
 #   EN SOMMEIL (oct. 2026) — remplacé par daily-report. Code conservé, appel manuel toujours possible.
 #   schedule = "0 17,18 * * 0"
 
-[functions."daily-push"]
-  schedule = "0 4,5 * * *"
+# [functions."daily-push"]
+#   EN SOMMEIL (26 nov. 2026) — rappel du matin abandonné par Laurent (abonnement push vide depuis juillet).
+#   Code conservé ; pour réactiver : décommenter.
+#   schedule = "0 4,5 * * *"
 
 # [functions."daily-session"]
 #   EN SOMMEIL (oct. 2026) — mail « séance du jour » 4h retiré à la demande de Laurent.
