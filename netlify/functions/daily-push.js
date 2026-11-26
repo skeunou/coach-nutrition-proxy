@@ -188,7 +188,7 @@ function compose(ymd, phase, status) {
   lines.push("« " + m.t + " » — " + m.a);
 
   const title = "🏔️ P.P.L · " + JOURS[dow].charAt(0).toUpperCase() + JOURS[dow].slice(1);
-  return { title, body: lines.join("\n"), url: "https://skeunou.github.io/trail-v2/trail-v2.html", tag: "ppl-daily-" + ymd };
+  return { title, body: lines.join("\n"), url: "https://lv-tool.skeunou.workers.dev/trail-v2/trail-v2.html", tag: "ppl-daily-" + ymd };
 }
 
 /* ============================== HANDLER ============================== */

@@ -1,6 +1,6 @@
 const https = require("https");
 
-const APP_URL = "https://skeunou.github.io/coach-renfo/trail-v2.html";
+const APP_URL = "https://lv-tool.skeunou.workers.dev/trail-v2/trail-v2.html"; // 26/11/2026 (ancien : /coach-renfo/, déjà mort)
 const CALLBACK_URL = "https://coach-nutrition.netlify.app/.netlify/functions/lvstrava?action=callback";
 
 function postJSON(hostname, path, bodyObj) {

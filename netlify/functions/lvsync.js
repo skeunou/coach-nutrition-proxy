@@ -66,6 +66,8 @@ exports.handler = async (event) => {
   const action = q.action;
   const user = ((q.user || "laurent").replace(/[^a-z0-9_-]/gi, "").slice(0, 40)) || "laurent";
   const token = process.env.LV_GH_TOKEN;
+  // 26/11/2026 : clé obligatoire (avant : n'importe qui pouvait lire/écraser l'état)
+  if (action !== "ping" && (!process.env.RECAP_KEY || q.key !== process.env.RECAP_KEY)) return { statusCode: 401, headers: h, body: JSON.stringify({ error: "unauthorized" }) };
 
   if (!token) return { statusCode: 200, headers: h, body: JSON.stringify({ error: "no_token", detail: "Variable d'env LV_GH_TOKEN manquante sur Netlify" }) };
 

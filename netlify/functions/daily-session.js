@@ -180,7 +180,7 @@ function mailHTML(ctx) {
       <div style="font-size:12.5px;color:${INK};line-height:1.5">
         <b>Ouvre l'app</b> pour saisir ton état du matin — la suggestion d'adaptation s'affichera là.
       </div>
-      <a href="https://skeunou.github.io/trail-v2/trail-v2.html" style="display:inline-block;margin-top:10px;background:${ACC};color:#1a1d12;text-decoration:none;font-weight:800;font-size:13px;padding:10px 18px;border-radius:10px">OUVRIR LE P.P.L →</a>
+      <a href="https://lv-tool.skeunou.workers.dev/trail-v2/trail-v2.html" style="display:inline-block;margin-top:10px;background:${ACC};color:#1a1d12;text-decoration:none;font-weight:800;font-size:13px;padding:10px 18px;border-radius:10px">OUVRIR LE P.P.L →</a>
     </td></tr>
     <tr><td style="padding:14px 18px;border-top:1px solid ${LINE}">
       <div style="font-size:12px;color:${MUT};font-style:italic;line-height:1.5">« ${esc(quote[0])} »</div>
@@ -213,7 +213,7 @@ exports.handler = async (event) => {
   if (!isPreview && !isRun && pn.hour !== 4) return { statusCode: 200, body: "hors créneau (" + pn.hour + "h)" };
 
   // 1) moteur
-  const app = await getRaw(APP_URL.host, APP_URL.path);
+  const app = await require("./_lib/appsrc").loadApp(); // 26/11/2026 : repo privé lv-tool
   if (app.status !== 200 || !app.raw) {
     if (isRun) await sendEmail("⚠️ Séance du jour indisponible", "<p>Impossible de télécharger l'app (HTTP " + app.status + ").</p>");
     return { statusCode: 500, body: "app injoignable: " + app.status };

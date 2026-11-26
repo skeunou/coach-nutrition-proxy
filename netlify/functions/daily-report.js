@@ -282,7 +282,7 @@ function emailHTML(ctx, imgSrc) {
   ${weekLine}
   <tr><td style="padding:12px 18px 16px;border-top:1px solid ${LINE};font-size:10.5px;color:${MUT};line-height:1.5">
     Chiffres calculés depuis Strava (seconde par seconde). VAP = allure ajustée à la pente · EF = VAP ÷ FC · comparaison avec tes ${HIST_N} dernières séances comparables.${rep.src === "ia" ? ` Diagnostic calculé, rédigé par le coach IA (${rep.model}) sur ces seuls chiffres.` : " Diagnostic calculé automatiquement."}
-    <br><a href="https://skeunou.github.io/trail-v2/trail-v2.html" style="color:${INK};font-weight:700">Ouvrir le P.P.L →</a>
+    <br><a href="https://lv-tool.skeunou.workers.dev/trail-v2/trail-v2.html" style="color:${INK};font-weight:700">Ouvrir le P.P.L →</a>
   </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -335,7 +335,7 @@ exports.handler = async (event) => {
   if (appState && appState.refs) storage["refs:v1"] = JSON.stringify(appState.refs);
   let oldRefs = null; try { oldRefs = (await ST.readJson("coach/refs.json")).data; } catch (e) {}
   if (oldRefs) storage["coach:refs:v1"] = JSON.stringify(oldRefs);
-  try { const app = await get(APP.host, APP.path); if (app.status === 200) { engine = P.buildEngine(app.raw, storage); plan = P.plannedFor(engine, ymd); } } catch (e) { plan = null; }
+  try { const app = await require("./_lib/appsrc").loadApp(); /* 26/11/2026 : repo privé lv-tool */ if (app.status === 200) { engine = P.buildEngine(app.raw, storage); plan = P.plannedFor(engine, ymd); } } catch (e) { plan = null; }
   let cal = null; try { if (engine) cal = P.calendar(engine, ymd); } catch (e) { cal = null; }
   let profil = null, profDates = []; try { const pr = (await ST.readJson("coach/profil.json")).data; profil = pr && pr.text ? String(pr.text) : null; profDates = (pr && pr.dates) || []; } catch (e) {}
   const planTxt = plan ? [plan.label, plan.sub].concat(plan.specs || [], plan.detail || []).map(strip).join(" · ") : "";

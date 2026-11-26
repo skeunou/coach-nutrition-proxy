@@ -149,14 +149,16 @@ function workoutText(s) {
   return header(s, p) + ["Warmup", "- Course 10m Z1 HR", "", "Main Set", run(Math.max(5, d - 15), "Z2 HR"), "", "Cooldown", "- Course 5m Z1 HR"].join("\n");
 }
 
+let LAST_SRC = ""; // source du code P.P.L lu (diagnostic migration 26/11/2026)
 async function buildEvents() {
   let appState = null; try { appState = (await ST.readJson("state-laurent.json")).data; } catch (e) {}
   const storage = {};
   if (appState && appState.rep) storage["reprise:v1"] = JSON.stringify(appState.rep);
   if (appState && appState.swap) storage["swap:v1"] = JSON.stringify(appState.swap); // échanges de séances (18 nov. 2026)
   if (appState && appState.refs) storage["refs:v1"] = JSON.stringify(appState.refs);
-  const app = await rq({ hostname: APP.host, path: APP.path, method: "GET", headers: { "User-Agent": "lv-garminplan" } });
+  const app = await require("./appsrc").loadApp(); // 26/11/2026 : repo privé lv-tool (repli trail-v2 public)
   if (app.status !== 200) throw new Error("trail-v2.html HTTP " + app.status);
+  LAST_SRC = app.source || "";
   const engine = P.buildEngine(app.raw, storage);
   const t0 = parisToday(), out = [];
   for (let i = 0; i <= 7; i++) {
@@ -176,7 +178,7 @@ async function buildEvents() {
 /* dry=true : n'écrit rien, renvoie ce qui serait envoyé */
 async function sync(dry) {
   const plan = await buildEvents();
-  if (dry) return { status: "dry", ...plan };
+  if (dry) return { status: "dry", appSource: LAST_SRC, ...plan };
   if (!process.env.INTERVALS_API_KEY) return { status: "no_api_key" };
   const id = ATHLETE();
   // 1. Supprimer les séances ppl- futures qui ne sont plus dans le plan

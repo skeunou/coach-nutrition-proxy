@@ -58,6 +58,8 @@ exports.handler = async (event) => {
   const action = q.action;
   const user = ((q.user || "laurent").replace(/[^a-z0-9_-]/gi, "").slice(0, 40)) || "laurent";
   const token = process.env.LV_GH_TOKEN;
+  // 26/11/2026 : clé obligatoire (comme les autres fonctions)
+  if (!process.env.RECAP_KEY || q.key !== process.env.RECAP_KEY) return { statusCode: 401, headers: h, body: JSON.stringify({ error: "unauthorized" }) };
 
   if (!token) return { statusCode: 200, headers: h, body: JSON.stringify({ error: "no_token", detail: "LV_GH_TOKEN manquante sur Netlify" }) };
 
