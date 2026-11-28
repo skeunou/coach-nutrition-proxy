@@ -134,9 +134,41 @@ exports.handler = async (event) => {
         list: best.efforts.map((e) => ({ sec: e.sec, w: e.w, cad: e.cad, hr: e.hr })) };
     }
 
+    /* 28 nov. 2026 : tours de la montre (intervalles) — allure, FC moy/min/max, FC des 30 dernières s, cadence.
+       FC min / fin via le flux FC seconde par seconde (1 appel de plus, seulement s'il y a plusieurs tours). */
+    const isRun = /run|walk|hike/i.test(a.sport_type || a.type || "");
+    let laps = null;
+    if (Array.isArray(a.laps) && a.laps.length > 1) {
+      let hrS = null;
+      try {
+        const sr = await getJSON("www.strava.com", "/api/v3/activities/" + encodeURIComponent(q.id) + "/streams?keys=heartrate&key_by_type=true", q.token);
+        hrS = sr.json && sr.json.heartrate && Array.isArray(sr.json.heartrate.data) ? sr.json.heartrate.data : null;
+      } catch (e) { hrS = null; }
+      laps = a.laps.map((l) => {
+        const o = {
+          sec: l.moving_time || l.elapsed_time || 0,
+          d: Math.round(l.distance || 0),
+          spd: l.average_speed || 0,
+          hr: l.average_heartrate ? Math.round(l.average_heartrate) : null,
+          hrMax: l.max_heartrate ? Math.round(l.max_heartrate) : null,
+          cad: l.average_cadence ? Math.round(l.average_cadence * (isRun ? 2 : 1)) : null,
+          hrMin: null, hrEnd: null,
+        };
+        if (hrS && typeof l.start_index === "number" && typeof l.end_index === "number") {
+          const seg = hrS.slice(l.start_index, l.end_index + 1).filter((x) => typeof x === "number" && x > 0);
+          if (seg.length) {
+            o.hrMin = Math.min.apply(null, seg);
+            const t = seg.slice(-30); o.hrEnd = Math.round(t.reduce((s, x) => s + x, 0) / t.length);
+          }
+        }
+        return o;
+      });
+    }
+
     return {
       statusCode: 200, headers: h,
       body: JSON.stringify({
+        laps: laps,
         id: a.id,
         name: a.name || "",
         type: a.sport_type || a.type || "",
