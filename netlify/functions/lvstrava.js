@@ -139,11 +139,16 @@ exports.handler = async (event) => {
     const isRun = /run|walk|hike/i.test(a.sport_type || a.type || "");
     let laps = null;
     if (Array.isArray(a.laps) && a.laps.length > 1) {
-      let hrS = null;
+      /* 1er déc. 2026 : fenêtres par TEMPS (pas par index) — la FR935 enregistre en « smart recording »
+         (un point toutes les 3-7 s), les index ne correspondent plus à des secondes. */
+      let hrS = null, tS = null;
       try {
-        const sr = await getJSON("www.strava.com", "/api/v3/activities/" + encodeURIComponent(q.id) + "/streams?keys=heartrate&key_by_type=true", q.token);
+        const sr = await getJSON("www.strava.com", "/api/v3/activities/" + encodeURIComponent(q.id) + "/streams?keys=heartrate,time&key_by_type=true", q.token);
         hrS = sr.json && sr.json.heartrate && Array.isArray(sr.json.heartrate.data) ? sr.json.heartrate.data : null;
-      } catch (e) { hrS = null; }
+        tS = sr.json && sr.json.time && Array.isArray(sr.json.time.data) ? sr.json.time.data : null;
+        if (!tS || !hrS || tS.length !== hrS.length) { hrS = null; tS = null; }
+      } catch (e) { hrS = null; tS = null; }
+      const t0act = Date.parse(a.start_date || "");
       laps = a.laps.map((l) => {
         const o = {
           sec: l.moving_time || l.elapsed_time || 0,
@@ -154,11 +159,19 @@ exports.handler = async (event) => {
           cad: l.average_cadence ? Math.round(l.average_cadence * (isRun ? 2 : 1)) : null,
           hrMin: null, hrEnd: null,
         };
-        if (hrS && typeof l.start_index === "number" && typeof l.end_index === "number") {
-          const seg = hrS.slice(l.start_index, l.end_index + 1).filter((x) => typeof x === "number" && x > 0);
+        const ls = Date.parse(l.start_date || "");
+        if (hrS && isFinite(ls) && isFinite(t0act)) {
+          const a0 = (ls - t0act) / 1000, a1 = a0 + (l.elapsed_time || o.sec);
+          const seg = [], end = [];
+          for (let i = 0; i < tS.length; i++) {
+            const t = tS[i], v = hrS[i];
+            if (t < a0 || t > a1 || typeof v !== "number" || v <= 0) continue;
+            seg.push(v); if (t >= a1 - 30) end.push(v);
+          }
           if (seg.length) {
             o.hrMin = Math.min.apply(null, seg);
-            const t = seg.slice(-30); o.hrEnd = Math.round(t.reduce((s, x) => s + x, 0) / t.length);
+            if (o.hrMax != null && o.hrMin > o.hrMax) o.hrMin = null; // incohérence → on n'affiche pas
+            if (end.length) o.hrEnd = Math.round(end.reduce((s, x) => s + x, 0) / end.length);
           }
         }
         return o;
