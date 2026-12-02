@@ -137,6 +137,8 @@ exports.handler = async (event) => {
     /* 28 nov. 2026 : tours de la montre (intervalles) — allure, FC moy/min/max, FC des 30 dernières s, cadence.
        FC min / fin via le flux FC seconde par seconde (1 appel de plus, seulement s'il y a plusieurs tours). */
     const isRun = /run|walk|hike/i.test(a.sport_type || a.type || "");
+    /* 2 déc. 2026 : certaines montres envoient déjà des pas/min (≈ 170-180) → ne doubler que la cadence « par jambe » (< 120) */
+    const dblCad = isRun && !(a.average_cadence > 120);
     let laps = null;
     if (Array.isArray(a.laps) && a.laps.length > 1) {
       /* 1er déc. 2026 : fenêtres par TEMPS (pas par index) — la FR935 enregistre en « smart recording »
@@ -156,7 +158,7 @@ exports.handler = async (event) => {
           spd: l.average_speed || 0,
           hr: l.average_heartrate ? Math.round(l.average_heartrate) : null,
           hrMax: l.max_heartrate ? Math.round(l.max_heartrate) : null,
-          cad: l.average_cadence ? Math.round(l.average_cadence * (isRun ? 2 : 1)) : null,
+          cad: l.average_cadence ? Math.round(l.average_cadence * (dblCad ? 2 : 1)) : null,
           hrMin: null, hrEnd: null,
         };
         const ls = Date.parse(l.start_date || "");
