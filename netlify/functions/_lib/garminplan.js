@@ -92,6 +92,7 @@ function specialText(s) {
   return undefined;
 }
 function workoutText(s) {
+  if (s.watch) return s.watch;                 // séance imposée par le coach, texte prêt (COACH_SESS du P.P.L, 22 déc. 2026)
   const lab = s.label || "", short = s.short || "", p = paceOf(s);
   const run = (min, hr) => "- Course " + min + "m " + (p ? paceTgt(p) : hr);
   let m = /(\d+)\s*×\s*\(\s*(\d+)′C\s*\/\s*(\d+)′M\s*\)/.exec(short);
